@@ -1,0 +1,523 @@
+/* =====================================================
+   pathbox.css — styles for PathBox AssistantWidget and
+   WalkthroughPointer.
+
+   The host app must define these CSS custom properties:
+     --accent       accent/highlight color (walkthrough title, badges)
+     --text         primary text color
+     --text-35      muted/label text color
+     --text-60      secondary body text color
+     --glass-bg     translucent surface background
+     --glass-border translucent surface border color
+     --surface-2    (optional) panel background for dropdowns;
+                    falls back to rgba(255,255,255,0.03) if unset
+   ===================================================== */
+
+/* ── Floating Assistant — FAB + panel ────────────────── */
+
+/* FAB button — bottom right, fixed over all content */
+.chatbot-fab {
+  position: fixed;
+  bottom: 34px;
+  right: 20px;
+  left: auto;
+  transform: none;
+  z-index: 500;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(220,32,60,0.92) 0%, rgba(120,10,28,0.96) 100%);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 24px rgba(196,30,52,0.65),
+    0 2px 10px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.26);
+  transition: transform 160ms, box-shadow 160ms, background 160ms;
+  cursor: pointer;
+}
+.chatbot-fab:hover {
+  transform: translateY(-3px) scale(1.07);
+  box-shadow:
+    0 10px 32px rgba(196,30,52,0.75),
+    0 4px 14px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.30);
+}
+.chatbot-fab:active { transform: scale(0.95); }
+.chatbot-fab-open {
+  background: linear-gradient(145deg, rgba(50,50,60,0.92) 0%, rgba(20,20,26,0.96) 100%);
+  box-shadow: 0 4px 18px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+/* Idle throb — slow heartbeat when inactive; repositions to bottom center */
+.chatbot-fab-throb:not(.chatbot-fab-open) {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  animation: chatbot-throb 2.4s ease-in-out infinite;
+}
+.chatbot-fab-throb:not(.chatbot-fab-open):hover {
+  transform: translateX(-50%) translateY(-3px) scale(1.07);
+}
+@keyframes chatbot-throb {
+  0%,100% { transform: translateX(-50%) scale(1); }
+  50%      { transform: translateX(-50%) scale(1.10); box-shadow: 0 8px 36px rgba(196,30,52,0.85), 0 4px 18px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.30); }
+}
+
+/* Ping ring — sonar ripple expanding out of FAB on idle */
+.chatbot-fab-ping { position: relative; }
+.chatbot-fab-ping::before,
+.chatbot-fab-ping::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  animation: chatbot-ping 2.2s ease-out infinite;
+  pointer-events: none;
+}
+.chatbot-fab-ping::after { animation-delay: 1.1s; }
+@keyframes chatbot-ping {
+  0%   { box-shadow: 0 0 0 0px  rgba(212,34,64,0.70); opacity: 0.85; }
+  100% { box-shadow: 0 0 0 28px rgba(212,34,64,0);    opacity: 0; }
+}
+
+/* Unread badge — small dot on the FAB when there is unseen context */
+.chatbot-fab-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 2px solid rgba(18,12,8,0.9);
+  box-shadow: 0 0 6px rgba(74,222,128,0.8);
+  pointer-events: none;
+}
+
+/* Open state overrides idle-center back to right */
+.chatbot-fab.chatbot-fab-open {
+  left: auto;
+  right: 20px;
+  transform: none;
+}
+.chatbot-fab.chatbot-fab-open:hover { transform: translateY(-3px) scale(1.07); }
+
+/* Panel — fixed to right side */
+.chatbot-panel {
+  position: fixed;
+  bottom: 106px;
+  right: 20px;
+  left: auto;
+  z-index: 499;
+  width: 360px;
+  max-width: min(360px, calc(100vw - 40px));
+  max-height: min(560px, calc(100vh - 140px));
+  display: flex;
+  flex-direction: column;
+  background: rgba(28,22,14,0.92);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-top-color: rgba(255,255,255,0.28);
+  border-radius: 14px;
+  box-shadow:
+    0 16px 48px rgba(0,0,0,0.60),
+    0 4px 16px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.chatbot-panel-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+}
+.chatbot-panel-expanded {
+  max-height: min(820px, calc(100vh - 120px));
+}
+
+.chatbot-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 10px;
+  background: linear-gradient(90deg, rgba(212,34,64,0.16) 0%, rgba(212,34,64,0.04) 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  flex-shrink: 0;
+}
+.chatbot-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chatbot-header-info  { display: flex; align-items: center; gap: 10px; }
+.chatbot-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.chatbot-header-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74,222,128,0.7);
+  flex-shrink: 0;
+}
+.chatbot-header-title { font-size: 0.82rem; font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
+.chatbot-header-sub   {
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--text-35);
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  width: 100%;
+}
+.chatbot-close-btn {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-35);
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 130ms, color 130ms;
+  flex-shrink: 0;
+}
+.chatbot-close-btn:hover { background: rgba(255,255,255,0.14); color: var(--text); }
+.chatbot-pill-btn {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 12px;
+  width: auto;
+}
+
+/* "Pop-out" panels — Take Me To / Topics. Label typography matches
+   .walkthrough-pointer-step so both kinds of pop-outs read consistently. */
+.chatbot-topics {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--surface-2, rgba(255,255,255,0.03));
+  max-height: 230px;
+  overflow-y: auto;
+}
+.chatbot-topics-group { margin-bottom: 10px; }
+.chatbot-topics-group:last-child { margin-bottom: 0; }
+.chatbot-topics-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-35);
+  margin-bottom: 4px;
+}
+.chatbot-topics-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chatbot-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-behavior: smooth;
+}
+.chatbot-messages::-webkit-scrollbar { width: 4px; }
+.chatbot-messages::-webkit-scrollbar-track { background: transparent; }
+.chatbot-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
+
+.chatbot-msg      { display: flex; }
+.chatbot-msg-bot  { justify-content: flex-start; }
+.chatbot-msg-user { justify-content: flex-end; }
+
+.chatbot-bubble {
+  max-width: 88%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  word-break: break-word;
+}
+.chatbot-bubble-bot {
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.13);
+  color: var(--text-60);
+  border-top-left-radius: 4px;
+}
+.chatbot-bubble-bot b    { color: var(--text); }
+.chatbot-bubble-bot code {
+  background: rgba(212,34,64,0.14);
+  color: rgba(255,140,140,0.9);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+.chatbot-bubble-user {
+  background: linear-gradient(145deg, rgba(212,34,64,0.72) 0%, rgba(120,10,28,0.80) 100%);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: rgba(255,240,240,0.95);
+  border-top-right-radius: 4px;
+}
+
+/* Copy button — hover-revealed icon on bot messages */
+.chatbot-msg-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 92%;
+}
+.chatbot-copy-btn {
+  flex-shrink: 0;
+  margin-top: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 130ms, background 130ms, color 130ms, border-color 130ms;
+}
+.chatbot-msg-wrapper:hover .chatbot-copy-btn {
+  opacity: 1;
+}
+.chatbot-copy-btn:hover {
+  background: rgba(255,255,255,0.10);
+  border-color: rgba(255,255,255,0.16);
+  color: var(--text-60);
+}
+.chatbot-copy-btn-done {
+  opacity: 1 !important;
+  color: #4ade80 !important;
+}
+
+.chatbot-typing { display: flex; align-items: center; gap: 5px; padding: 12px 14px; }
+.chatbot-typing span {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+  animation: chatbot-dot-bounce 1.1s infinite ease-in-out;
+}
+.chatbot-typing span:nth-child(1) { animation-delay: 0s; }
+.chatbot-typing span:nth-child(2) { animation-delay: 0.18s; }
+.chatbot-typing span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes chatbot-dot-bounce {
+  0%, 80%, 100% { transform: translateY(0);    opacity: 0.35; }
+  40%           { transform: translateY(-6px);  opacity: 1; }
+}
+
+.chatbot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px 10px;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+.chatbot-chip {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: var(--text-60);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+  transition: background 130ms, color 130ms, border-color 130ms;
+  white-space: nowrap;
+}
+.chatbot-chip:hover {
+  background: rgba(212,34,64,0.18);
+  border-color: rgba(212,34,64,0.32);
+  color: var(--text);
+}
+
+.chatbot-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.18);
+  flex-shrink: 0;
+}
+.chatbot-input {
+  flex: 1;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 20px;
+  padding: 7px 14px;
+  color: var(--text);
+  font-size: 0.82rem;
+  width: auto;
+  transition: border-color 160ms, background 160ms;
+}
+.chatbot-input:focus {
+  outline: none;
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(212,34,64,0.50);
+  box-shadow: 0 0 0 2px rgba(212,34,64,0.10);
+}
+.chatbot-input::placeholder { color: var(--text-35); }
+.chatbot-send-btn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(220,32,60,0.85) 0%, rgba(120,10,28,0.90) 100%);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 130ms, box-shadow 130ms, background 130ms;
+  box-shadow: 0 2px 10px rgba(196,30,52,0.40);
+}
+.chatbot-send-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+  box-shadow: 0 4px 16px rgba(196,30,52,0.60);
+}
+.chatbot-send-btn:disabled {
+  background: var(--glass-bg);
+  border-color: rgba(255,255,255,0.08);
+  box-shadow: none;
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Walkthrough Highlight ─────────────────────────────
+   Spotlight overlay drawn around the active step's target
+   field. Dims the rest of the page via an oversized box-shadow
+   and pulses an accent border so the field is unmistakable.
+   Position/size set via inline style from WalkthroughPointer.tsx. */
+.walkthrough-pointer-highlight {
+  position: fixed;
+  z-index: 598;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+  pointer-events: none;
+  transition: top 200ms ease, left 200ms ease, width 200ms ease, height 200ms ease;
+  animation: walkthrough-highlight-pulse 1.6s ease-in-out infinite;
+}
+@keyframes walkthrough-highlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(0,0,0,0.5), 0 0 8px var(--accent); }
+  50%      { box-shadow: 0 0 0 9999px rgba(0,0,0,0.5), 0 0 20px var(--accent); }
+}
+
+/* ── Walkthrough Pointer ───────────────────────────────
+   Viewport-clamped bubble pointing at the active form field
+   during a guided walkthrough. Position is set via inline
+   top/left from WalkthroughPointer.tsx; this only covers
+   appearance, the directional arrow, and clamping. */
+.walkthrough-pointer {
+  position: fixed;
+  z-index: 600;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  background: rgba(28,22,14,0.95);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.5), 0 4px 14px rgba(0,0,0,0.35);
+  color: var(--text-60);
+  transition: top 150ms ease, left 150ms ease, opacity 150ms ease;
+}
+.walkthrough-pointer-hidden { opacity: 0; pointer-events: none; }
+
+.walkthrough-pointer-step {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-35);
+  margin-bottom: 3px;
+}
+.walkthrough-pointer-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.walkthrough-pointer-text {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-60);
+}
+.walkthrough-pointer-text b { color: var(--text); }
+
+.walkthrough-pointer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.walkthrough-pointer-stop,
+.walkthrough-pointer-next {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text-60);
+}
+.walkthrough-pointer-stop:hover,
+.walkthrough-pointer-next:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+.walkthrough-pointer-next {
+  background: linear-gradient(145deg, rgba(220,32,60,0.92) 0%, rgba(120,10,28,0.96) 100%);
+  border-color: rgba(255,255,255,0.22);
+  color: #fff;
+}
+.walkthrough-pointer-next:hover { background: linear-gradient(145deg, rgba(220,32,60,1) 0%, rgba(120,10,28,1) 100%); }
+
+.walkthrough-pointer-arrow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: rgba(28,22,14,0.95);
+  border: 1px solid var(--glass-border);
+  transform: rotate(45deg);
+}
+.walkthrough-pointer-bottom .walkthrough-pointer-arrow {
+  top: -6px; left: 50%; margin-left: -5px;
+  border-right: none; border-bottom: none;
+}
+.walkthrough-pointer-top .walkthrough-pointer-arrow {
+  bottom: -6px; left: 50%; margin-left: -5px;
+  border-left: none; border-top: none;
+}
+.walkthrough-pointer-left .walkthrough-pointer-arrow {
+  right: -6px; top: 50%; margin-top: -5px;
+  border-left: none; border-bottom: none;
+}
+.walkthrough-pointer-right .walkthrough-pointer-arrow {
+  left: -6px; top: 50%; margin-top: -5px;
+  border-right: none; border-top: none;
+}
+
+@media (max-width: 768px) {
+  .walkthrough-pointer { width: 240px; padding: 10px 12px; }
+}

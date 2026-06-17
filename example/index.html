@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PathBox Example</title>
+    <style>
+      /* Minimal host-app CSS custom properties required by PathBox */
+      :root {
+        --accent: #e0475c;
+        --text: rgba(255, 255, 255, 0.92);
+        --text-35: rgba(255, 255, 255, 0.35);
+        --text-60: rgba(255, 255, 255, 0.60);
+        --glass-bg: rgba(255, 255, 255, 0.06);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --surface-2: rgba(255, 255, 255, 0.03);
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0f0f13;
+        color: var(--text);
+        min-height: 100vh;
+        padding: 40px;
+      }
+      h1 { font-size: 1.4rem; margin-bottom: 8px; color: var(--text); }
+      p  { font-size: 0.9rem; color: var(--text-60); line-height: 1.6; max-width: 480px; }
+      .hint {
+        margin-top: 24px;
+        font-size: 0.78rem;
+        color: var(--text-35);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

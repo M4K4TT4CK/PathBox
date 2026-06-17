@@ -1,0 +1,20 @@
+<svg width="280" height="52" viewBox="0 0 280 52" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PathBox">
+  <!-- Panel mark -->
+  <rect x="3" y="2" width="32" height="38" rx="3" fill="none" stroke="#e0475c" stroke-width="1.5"/>
+  <rect x="3" y="2" width="32" height="11" rx="3" fill="rgba(224,71,92,0.10)"/>
+  <line x1="3" y1="13" x2="35" y2="13" stroke="#e0475c" stroke-width="0.75" opacity="0.4"/>
+  <line x1="8" y1="21" x2="28" y2="21" stroke="#e0475c" stroke-width="1.2" opacity="0.65"/>
+  <line x1="8" y1="27" x2="25" y2="27" stroke="#e0475c" stroke-width="1.2" opacity="0.4"/>
+  <line x1="8" y1="33" x2="20" y2="33" stroke="#e0475c" stroke-width="1.2" opacity="0.25"/>
+  <circle cx="3"  cy="2"  r="1.5" fill="#e0475c"/>
+  <circle cx="35" cy="2"  r="1.5" fill="#e0475c"/>
+  <circle cx="3"  cy="40" r="1.5" fill="#e0475c"/>
+  <circle cx="35" cy="40" r="1.5" fill="#e0475c"/>
+  <!-- FAB -->
+  <circle cx="41" cy="40" r="7" fill="#e0475c"/>
+  <circle cx="41" cy="40" r="3" fill="#0f0f12"/>
+  <!-- Separator -->
+  <line x1="56" y1="6" x2="56" y2="46" stroke="#e0475c" stroke-width="0.75" opacity="0.2"/>
+  <!-- Wordmark text -->
+  <text x="64" y="34" font-family="'Share Tech Mono','JetBrains Mono','Courier New',monospace" font-size="26" font-weight="700" fill="#e8e8e8" letter-spacing="-0.5">PathBox</text>
+</svg>

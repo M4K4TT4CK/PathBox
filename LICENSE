@@ -1,0 +1,180 @@
+PathBox Source Available License v1.0
+Copyright (c) 2026 1st Army Innovations Team
+
+================================================================================
+TERMS AND CONDITIONS
+================================================================================
+
+1. DEFINITIONS
+
+   "Software" means the PathBox Widget source code, compiled outputs, documentation,
+   and all associated files distributed under this License.
+
+   "Licensor" means the 1st Army Innovations Team and any authorized successors.
+
+   "You" means the individual or legal entity exercising rights under this License.
+
+   "Non-Commercial Use" means personal projects, academic research, educational
+   purposes, evaluation, or use within a Free and Open Source Software (FOSS)
+   project whose complete source code is publicly available under an OSI-approved
+   open source license.
+
+   "Commercial Use" means any use, deployment, or integration of the Software —
+   in whole or in part — in a product, service, or application that is sold,
+   licensed, monetized, or used to support a revenue-generating activity,
+   including internal business tooling at for-profit organizations.
+
+   "Contribution" means any modification, enhancement, bug fix, or addition to
+   the Software that You create and that is derived from or designed to work
+   with the Software.
+
+   "Main Repository" means the authoritative upstream repository for the
+   Software as designated by the Licensor.
+
+2. GRANT FOR NON-COMMERCIAL USE
+
+   Subject to the terms of this License, the Licensor grants You a worldwide,
+   royalty-free, non-exclusive, non-transferable license to:
+
+   (a) Use, copy, and run the Software for Non-Commercial Use;
+   (b) Modify the Software for Non-Commercial Use; and
+   (c) Distribute the Software or Contributions under the terms of this License,
+       provided that such distribution is also for Non-Commercial Use only.
+
+   This grant does not permit Commercial Use. See Section 4.
+
+3. ATTRIBUTION REQUIREMENT
+
+   All use, distribution, or public display of the Software or any Contribution —
+   commercial or non-commercial — must include clear and conspicuous attribution
+   as follows:
+
+   (a) In source code: retain all copyright notices and this License file intact.
+   (b) In compiled or deployed applications: include the following notice in your
+       documentation, credits screen, or equivalent location:
+
+         "Powered by PathBox Widget (https://github.com/1st-Army-Innovations-Team/STEP_App)
+          Copyright (c) 2026 1st Army Innovations Team. Used under the PathBox
+          Source Available License v1.0."
+
+   (c) You may not imply that the Licensor endorses You or Your product.
+
+4. CONTRIBUTION-BACK REQUIREMENT (NON-COMMERCIAL)
+
+   If You modify the Software under a Non-Commercial Use grant and You distribute,
+   deploy, or make those modifications available to any third party, You must:
+
+   (a) Make the complete source code of Your Contributions publicly available
+       under this same License; AND
+
+   (b) Submit Your Contributions to the Main Repository via a pull request or
+       equivalent contribution mechanism within 90 days of first external
+       distribution or deployment.
+
+   The Licensor is not obligated to accept any Contribution, but You remain
+   obligated to make it available as described above.
+
+5. COMMERCIAL USE — LICENSE REQUIRED
+
+   Commercial Use of the Software requires a separate written Commercial License
+   obtained from the Licensor. The following Commercial License tiers are offered:
+
+   (a) MONTHLY LICENSE
+       - Grants the right to use and integrate the Software in a single
+         identified application for the duration of the paid subscription term.
+       - Automatically terminates at the end of each billing period unless renewed.
+       - Non-transferable: may not be assigned, sublicensed, or transferred to
+         any other entity or application.
+
+   (b) LIFETIME LICENSE
+       - Grants a perpetual right to use and integrate the Software in a single
+         identified application as it exists at the time of purchase, including
+         all updates released within 12 months of the purchase date.
+       - Non-transferable: may not be assigned, sublicensed, or transferred to
+         any other entity or application.
+
+   In both cases:
+   - "Single identified application" means one (1) specific, named software
+     product or deployment environment. Use in additional applications requires
+     additional licenses.
+   - The Contribution-Back Requirement of Section 4 does not apply to Commercial
+     licensees, though voluntary contributions are welcomed.
+   - Attribution requirements of Section 3 still apply.
+
+   To obtain a Commercial License, purchase at:
+   https://duskwire.lemonsqueezy.com
+
+   For questions or enterprise arrangements, contact: mikemcmillin@gmail.com
+
+6. RESTRICTIONS
+
+   Unless expressly permitted by this License or a separate written agreement
+   with the Licensor, You may not:
+
+   (a) Use the Software for Commercial Use without a valid Commercial License;
+   (b) Transfer, sublicense, or assign any rights granted under this License
+       to any third party;
+   (c) Remove, alter, or obscure any copyright, trademark, or attribution notice;
+   (d) Use the Software to build a competing widget, component library, or
+       developer tool that is substantially similar to PathBox and offered
+       commercially, without a separate written agreement with the Licensor.
+
+7. INTELLECTUAL PROPERTY
+
+   The Licensor retains all right, title, and interest in and to the Software.
+   This License does not convey any ownership rights. Contributions submitted
+   to the Main Repository are licensed to the Licensor under the same terms
+   as this License, with the Licensor retaining the right to include them in
+   commercially licensed versions.
+
+8. DISCLAIMER OF WARRANTIES
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE LICENSOR DOES
+   NOT WARRANT THAT THE SOFTWARE WILL MEET YOUR REQUIREMENTS OR THAT ITS
+   OPERATION WILL BE UNINTERRUPTED OR ERROR-FREE.
+
+9. LIMITATION OF LIABILITY
+
+   IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+   SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+   PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+   OR BUSINESS INTERRUPTION) ARISING OUT OF OR IN CONNECTION WITH THE USE OF
+   OR INABILITY TO USE THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+   SUCH DAMAGES.
+
+10. TERMINATION
+
+    This License and all rights granted hereunder terminate automatically if You:
+
+    (a) Breach any term of this License and fail to cure such breach within
+        30 days of written notice from the Licensor;
+    (b) Use the Software for Commercial Use without a valid Commercial License;
+    (c) Fail to comply with the Attribution or Contribution-Back requirements.
+
+    Upon termination, You must immediately cease all use of the Software and
+    destroy all copies in Your possession. Sections 3, 6, 7, 8, 9, and 10
+    survive termination.
+
+11. GOVERNING LAW
+
+    This License shall be governed by and construed in accordance with the laws
+    of the United States of America. Any disputes arising under this License
+    shall be subject to the exclusive jurisdiction of the federal courts of the
+    United States.
+
+================================================================================
+SUMMARY (informational, not legally binding)
+================================================================================
+
+  FREE for:  Open source projects, personal use, education, evaluation —
+             with attribution and contribution of modifications back to the
+             main repository.
+
+  PAID for:  Any commercial or for-profit use — monthly or lifetime license,
+             single application, non-transferable.
+
+  ALWAYS:    Keep the copyright notice. Give credit where it's due.
+
+================================================================================

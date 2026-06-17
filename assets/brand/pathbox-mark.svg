@@ -1,0 +1,21 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-mark-title">
+  <title id="pb-mark-title">PathBox mark</title>
+  <!-- Panel (the widget) -->
+  <rect x="3" y="3" width="32" height="38" rx="3" fill="none" stroke="#e0475c" stroke-width="1.5"/>
+  <!-- Header fill -->
+  <rect x="3" y="3" width="32" height="11" rx="3" fill="rgba(224,71,92,0.10)"/>
+  <!-- Header separator -->
+  <line x1="3" y1="14" x2="35" y2="14" stroke="#e0475c" stroke-width="0.75" opacity="0.4"/>
+  <!-- Chat lines -->
+  <line x1="8" y1="22" x2="28" y2="22" stroke="#e0475c" stroke-width="1.2" opacity="0.65"/>
+  <line x1="8" y1="28" x2="25" y2="28" stroke="#e0475c" stroke-width="1.2" opacity="0.4"/>
+  <line x1="8" y1="34" x2="20" y2="34" stroke="#e0475c" stroke-width="1.2" opacity="0.25"/>
+  <!-- Corner nodes -->
+  <circle cx="3" cy="3" r="1.5" fill="#e0475c"/>
+  <circle cx="35" cy="3" r="1.5" fill="#e0475c"/>
+  <circle cx="3" cy="41" r="1.5" fill="#e0475c"/>
+  <circle cx="35" cy="41" r="1.5" fill="#e0475c"/>
+  <!-- FAB button — overlaps bottom-right corner -->
+  <circle cx="41" cy="41" r="7" fill="#e0475c"/>
+  <circle cx="41" cy="41" r="3" fill="#0f0f12"/>
+</svg>

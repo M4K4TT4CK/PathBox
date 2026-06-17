@@ -1,0 +1,223 @@
+openapi: 3.0.3
+info:
+  title: PathBox Backend Assistant API
+  description: >
+    Provider-neutral contract for the backend proxy endpoint that PathBox
+    calls when `config.operator.enableOnlineLlm` is true. The frontend
+    never calls an LLM directly — all AI requests route through this
+    endpoint, which your backend implements and secures.
+
+    Field names in the response mirror the frontend `BotResponse` type
+    (`text`, `chips`, `navigate`, `fillField`) so the frontend integration
+    is a drop-in once your provider is configured.
+
+    When no provider is configured, return HTTP 503 and PathBox falls back
+    to the offline keyword-matching engine automatically.
+  version: "1.0.0"
+  contact:
+    name: PathBox
+    email: mikemcmillin@gmail.com
+    url: https://duskwire.lemonsqueezy.com
+
+servers:
+  - url: /api/v1
+    description: Your backend API base path (example — adjust to your deployment)
+
+paths:
+  /assistant/chat:
+    post:
+      summary: Send a message to the PathBox assistant backend
+      description: >
+        Routes a user message (with optional conversation history and current
+        screen context) to your configured LLM provider or rule engine.
+
+        PathBox calls this endpoint via `config.operator.sendChat`. Any
+        non-2xx response or network error causes PathBox to fail closed and
+        fall back to the offline keyword engine.
+
+        Your implementation should:
+          1. Authenticate the request (Bearer JWT recommended).
+          2. Validate and sanitize `message` and `history`.
+          3. Forward context to your authorized LLM provider or rules engine.
+          4. Return a `PathBoxChatResponse` — at minimum a `text` field.
+      operationId: pathboxChat
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PathBoxChatRequest"
+            examples:
+              basic:
+                summary: Simple message with no history
+                value:
+                  message: "How do I reset my password?"
+                  screen: "settings"
+              with_history:
+                summary: Message with conversation history
+                value:
+                  message: "Can you explain that more?"
+                  screen: "settings"
+                  history:
+                    - role: user
+                      content: "How do I reset my password?"
+                    - role: assistant
+                      content: "Click Forgot Password on the login screen."
+      responses:
+        "200":
+          description: Assistant reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PathBoxChatResponse"
+              examples:
+                text_only:
+                  summary: Simple text reply
+                  value:
+                    text: "Go to Settings → Security → Change Password."
+                    chips: ["What else can I help with?", "Take me to Settings"]
+                with_navigation:
+                  summary: Reply with navigation instruction
+                  value:
+                    text: "Sure — taking you to the Settings page now."
+                    navigate: "settings"
+                    chips: []
+                with_autofill:
+                  summary: Reply with form autofill instruction
+                  value:
+                    text: "Setting <b>email</b> to <b>user@example.com</b>."
+                    fillField:
+                      fieldName: "email"
+                      value: "user@example.com"
+                    chips: ["Main menu"]
+        "401":
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PathBoxErrorResponse"
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PathBoxErrorResponse"
+        "503":
+          description: >
+            No LLM provider configured or provider temporarily unavailable.
+            PathBox detects this and falls back to the offline assistant
+            automatically — no action required from the frontend.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PathBoxErrorResponse"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        JWT issued by your authentication provider. PathBox passes this via
+        `config.operator.sendChat` — you are responsible for attaching the
+        token in your implementation.
+
+  schemas:
+    ConversationMessage:
+      type: object
+      required:
+        - role
+        - content
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+          description: Turn author. PathBox maps its internal "bot" role to "assistant".
+        content:
+          type: string
+          description: Plain text content of the turn (HTML stripped).
+
+    PathBoxChatRequest:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          minLength: 1
+          description: The user's current message.
+        history:
+          type: array
+          description: >
+            Prior conversation turns, oldest first. Trimmed to the most recent
+            10 turns when `config.operator.contextCompactionEnabled` is true.
+          items:
+            $ref: "#/components/schemas/ConversationMessage"
+        screen:
+          type: string
+          description: >
+            The current frontend screen/route identifier (e.g. "settings",
+            "checkout"), used as context by your LLM provider. Optional.
+
+    PathBoxChatResponse:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          description: >
+            Assistant reply text. HTML-safe subset is allowed: <b>, <br/>,
+            <code>. Rendered via dangerouslySetInnerHTML in the widget.
+        chips:
+          type: array
+          description: >
+            Optional suggested follow-up prompts shown as quick-reply buttons.
+            When omitted or empty, PathBox falls back to `config.defaultChips`.
+          items:
+            type: string
+        navigate:
+          type: string
+          description: >
+            Optional screen identifier. When present, PathBox calls the host
+            app's `onNavigate` handler after a short delay, then shows a
+            context message for the new screen.
+        fillField:
+          type: object
+          description: >
+            Optional form-autofill instruction. When present, PathBox dispatches
+            via `fieldBus` so the host page can populate the target field
+            without a user interaction.
+          required:
+            - fieldName
+            - value
+          properties:
+            fieldName:
+              type: string
+              description: >
+                Human-readable field name as understood by the host page's
+                `onFieldFillRequest` handler.
+            value:
+              type: string
+              description: Value to set on the field.
+        tone:
+          type: string
+          enum: [unknown]
+          description: >
+            Optional. Set to "unknown" if the assistant is not confident in
+            its answer. PathBox plays a distinct audio cue for this tone.
+
+    PathBoxErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Human-readable error or status message.
+        code:
+          type: string
+          description: Optional machine-readable error code.

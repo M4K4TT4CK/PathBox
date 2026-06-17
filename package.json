@@ -1,0 +1,41 @@
+{
+  "name": "pathbox-widget",
+  "version": "1.0.0",
+  "description": "PathBox — drop-in AI assistant widget for React apps. Offline keyword engine, optional LLM backend, guided walkthroughs, form autofill, and Web Audio sounds. Zero external dependencies.",
+  "author": "M4k4TT4CK",
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "dist/pathbox-widget.umd.js",
+  "module": "dist/pathbox-widget.es.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/pathbox-widget.es.js",
+      "require": "./dist/pathbox-widget.umd.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/pathbox.css": "./dist/pathbox.css"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "dev": "cd example && npm run dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0",
+    "vite-plugin-dts": "^4.2.0"
+  }
+}
