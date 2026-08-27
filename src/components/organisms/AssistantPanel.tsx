@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, type CSSProperties, type PointerEventHandler, type RefObject } from "react";
 import type { AssistantConfig, ChatMessage } from "../../types";
 import { hasWalkthrough } from "../../engine";
 import { TypingIndicator } from "../atoms/TypingIndicator";
@@ -12,6 +12,13 @@ import { TakeMeToPanel } from "../molecules/TakeMeToPanel";
 interface AssistantPanelProps {
   open: boolean;
   expanded: boolean;
+  /** Inline right/bottom/left overrides when the FAB has been dragged; {} otherwise. */
+  positionStyle: CSSProperties;
+  /** Inline width/height/maxWidth/maxHeight overrides when the panel has been resized; {} otherwise. */
+  sizeStyle: CSSProperties;
+  hasCustomSize: boolean;
+  onResizeHandlePointerDown: PointerEventHandler<HTMLElement>;
+  onResetSize: () => void;
   config: AssistantConfig;
   messages: ChatMessage[];
   typing: boolean;
@@ -39,6 +46,11 @@ interface AssistantPanelProps {
 export function AssistantPanel({
   open,
   expanded,
+  positionStyle,
+  sizeStyle,
+  hasCustomSize,
+  onResizeHandlePointerDown,
+  onResetSize,
   config,
   messages,
   typing,
@@ -73,11 +85,23 @@ export function AssistantPanel({
       className={[
         "chatbot-panel",
         open ? "chatbot-panel-open" : "",
-        expanded ? "chatbot-panel-expanded" : "",
+        // Custom-resized panels manage their own height directly (via
+        // sizeStyle) rather than through the expanded/collapsed max-height
+        // presets.
+        expanded && !hasCustomSize ? "chatbot-panel-expanded" : "",
       ].filter(Boolean).join(" ")}
+      style={{ ...positionStyle, ...sizeStyle }}
       role="dialog"
       aria-label={`${config.branding.name} ${config.branding.tagline}`}
     >
+      <div
+        className="chatbot-resize-handle"
+        onPointerDown={onResizeHandlePointerDown}
+        onDoubleClick={onResetSize}
+        title="Drag to resize, double-click to reset"
+        aria-hidden="true"
+      />
+
       <PanelHeader
         branding={config.branding}
         soundEnabled={soundEnabled}

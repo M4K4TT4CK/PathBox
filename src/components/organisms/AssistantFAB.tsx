@@ -1,3 +1,6 @@
+import type { PointerEventHandler } from "react";
+import type { FabPosition } from "../../hooks/useDraggableFab";
+
 interface AssistantFABProps {
   open: boolean;
   idle: boolean;
@@ -5,18 +8,41 @@ interface AssistantFABProps {
   name: string;
   tagline: string;
   onClick: () => void;
+  /** null = FAB is at its default screen-edge position (never dragged, or reset). */
+  position: FabPosition | null;
+  isDragging: boolean;
+  onPointerDown: PointerEventHandler<HTMLElement>;
+  onResetPosition: () => void;
 }
 
-export function AssistantFAB({ open, idle, unread, name, tagline, onClick }: AssistantFABProps) {
+export function AssistantFAB({
+  open,
+  idle,
+  unread,
+  name,
+  tagline,
+  onClick,
+  position,
+  isDragging,
+  onPointerDown,
+  onResetPosition,
+}: AssistantFABProps) {
   return (
     <button
       className={[
         "chatbot-fab",
         open ? "chatbot-fab-open" : "",
-        !open && idle ? "chatbot-fab-throb chatbot-fab-ping" : "",
+        // Suppress the idle center-bottom throb once the user has dragged
+        // the FAB somewhere -- forcibly re-centering it during idle would
+        // fight a deliberate placement.
+        !open && idle && !position ? "chatbot-fab-throb chatbot-fab-ping" : "",
+        isDragging ? "chatbot-fab-dragging" : "",
       ].filter(Boolean).join(" ")}
+      style={position ? { right: position.right, bottom: position.bottom, left: "auto", transform: "none" } : undefined}
+      onPointerDown={onPointerDown}
       onClick={onClick}
-      title={open ? "Close assistant" : `Open ${name} (${tagline})`}
+      onDoubleClick={onResetPosition}
+      title={open ? "Close assistant" : `Open ${name} (${tagline}) — drag to move, double-click to reset position`}
       aria-label={open ? "Close assistant" : `Open ${name} (${tagline})`}
     >
       {open ? (

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import type { CSSProperties } from "react";
 import { getWelcome, getResponse } from "./operator";
 import {
   hasWalkthrough,
@@ -16,6 +17,8 @@ import { dispatchFieldFill } from "./fieldBus";
 import { playClick, playChime, playFailure, playSuccess, playUnknown, useSoundMuted } from "./sounds";
 import { useIdleDetection } from "./hooks/useIdleDetection";
 import { useWalkthroughToggle } from "./hooks/useWalkthroughToggle";
+import { useDraggableFab } from "./hooks/useDraggableFab";
+import { useResizablePanel } from "./hooks/useResizablePanel";
 import { AssistantFAB } from "./components/organisms/AssistantFAB";
 import { AssistantPanel } from "./components/organisms/AssistantPanel";
 import { WalkthroughPointer } from "./components/organisms/WalkthroughPointer";
@@ -31,6 +34,22 @@ const nextId = () => ++_id;
 
 const WALKTHROUGH_IDLE_MS = 20_000;
 const WALKTHROUGH_PROMPT_KEY = "pathbox-walkthrough-prompted";
+
+// Layout constants for drag/resize -- kept in sync by hand with the
+// corresponding fixed values in pathbox.css's .chatbot-fab / .chatbot-panel.
+const FAB_SIZE = 60;
+const FAB_TO_PANEL_GAP = 12;
+const SCREEN_EDGE_MARGIN = 8;
+const PANEL_DEFAULT_SIZE = { width: 360, height: 560 };
+const PANEL_MIN_SIZE = { width: 280, height: 360 };
+function getPanelMaxSize() {
+  return {
+    // 480 (not the CSS default's 360 cap) so resize is an actual upgrade,
+    // not just a way to shrink the panel.
+    width: Math.min(480, window.innerWidth - 40),
+    height: Math.min(820, window.innerHeight - 120),
+  };
+}
 
 function stripHtml(html: string): string {
   return html
@@ -67,6 +86,17 @@ export function AssistantWidget({ config, onNavigate, screen }: Props) {
 
   const sessionKey = `${config.storageKeyPrefix}session-messages`;
   const introducedKey = `${config.storageKeyPrefix}introduced`;
+
+  // Relocate (drag the FAB anywhere on screen) and resize (drag a handle on
+  // the panel) -- both persisted per-browser so a user's preferred layout
+  // sticks across sessions.
+  const fab = useDraggableFab(`${config.storageKeyPrefix}fab-position`);
+  const panel = useResizablePanel(
+    `${config.storageKeyPrefix}panel-size`,
+    PANEL_DEFAULT_SIZE,
+    PANEL_MIN_SIZE,
+    getPanelMaxSize,
+  );
 
   // Keyboard shortcut: ? or Ctrl+/ opens/closes the panel.
   useEffect(() => {
@@ -227,8 +257,9 @@ export function AssistantWidget({ config, onNavigate, screen }: Props) {
   // ── Handlers ─────────────────────────────────────────────────────────────────
 
   const handleFABClick = useCallback(() => {
+    if (fab.justDraggedRef.current) return;
     setOpen((v) => { if (!v) playChime(); else playClick(); return !v; });
-  }, []);
+  }, [fab.justDraggedRef]);
 
   function toggleWalkthrough() {
     playClick();
@@ -365,6 +396,27 @@ export function AssistantWidget({ config, onNavigate, screen }: Props) {
 
   // ── Render ────────────────────────────────────────────────────────────────────
 
+  // Panel position follows a dragged FAB (anchored just above it, same
+  // right edge), clamped so it can never end up partially or fully
+  // off-screen regardless of where the FAB was dropped. When the FAB is at
+  // its default position, the panel just uses its default CSS anchor
+  // (right: 20px, bottom: 106px) and this contributes no inline overrides.
+  const panelPositionStyle: CSSProperties = {};
+  if (fab.position) {
+    const maxRight = Math.max(SCREEN_EDGE_MARGIN, window.innerWidth - panel.size.width - SCREEN_EDGE_MARGIN);
+    const maxBottom = Math.max(SCREEN_EDGE_MARGIN, window.innerHeight - panel.size.height - SCREEN_EDGE_MARGIN);
+    panelPositionStyle.right = Math.min(Math.max(fab.position.right, SCREEN_EDGE_MARGIN), maxRight);
+    panelPositionStyle.bottom = Math.min(Math.max(fab.position.bottom + FAB_SIZE + FAB_TO_PANEL_GAP, SCREEN_EDGE_MARGIN), maxBottom);
+    panelPositionStyle.left = "auto";
+  }
+  // CSS's max-width: min(360px, calc(100vw - 40px)) always wins over a
+  // smaller inline `width`, per the box model -- so a custom width past
+  // 360px was silently clamped back down without also overriding max-width
+  // here (max-height has the equivalent default cap and needs the same).
+  const panelSizeStyle: CSSProperties = panel.hasCustomSize
+    ? { width: panel.size.width, height: panel.size.height, maxWidth: panel.size.width, maxHeight: panel.size.height }
+    : {};
+
   return (
     <>
       <AssistantFAB
@@ -374,6 +426,10 @@ export function AssistantWidget({ config, onNavigate, screen }: Props) {
         name={config.branding.name}
         tagline={config.branding.tagline}
         onClick={handleFABClick}
+        position={fab.position}
+        isDragging={fab.isDragging}
+        onPointerDown={fab.dragHandlers.onPointerDown}
+        onResetPosition={fab.resetPosition}
       />
 
       {walkthroughEnabled && walkthroughStep !== null && screen && hasWalkthrough(config, screen) && (
@@ -389,6 +445,11 @@ export function AssistantWidget({ config, onNavigate, screen }: Props) {
       <AssistantPanel
         open={open}
         expanded={expanded}
+        positionStyle={panelPositionStyle}
+        sizeStyle={panelSizeStyle}
+        hasCustomSize={panel.hasCustomSize}
+        onResizeHandlePointerDown={(e) => panel.onResizeHandlePointerDown(e, panel.size)}
+        onResetSize={panel.resetSize}
         config={config}
         messages={messages}
         typing={typing}
